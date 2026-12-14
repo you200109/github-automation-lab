@@ -10,7 +10,6 @@ permissions:
   contents: read
 jobs:
   download:
-    if: ${{ inputs.bar_filter == '' || matrix.bar == inputs.bar_filter }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
