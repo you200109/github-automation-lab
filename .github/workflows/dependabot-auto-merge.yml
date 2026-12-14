@@ -19,8 +19,9 @@ jobs:
         uses: dependabot/fetch-metadata@v2
         with:
           github-token: ${{ github.token }}
-      - name: Enable auto-merge for patch and minor updates
-        if: ${{ steps.metadata.outputs.update-type != 'version-update:semver-major' }}
+      # 演示仓库对所有 Dependabot 更新开启自动合并；
+      # 生产仓库建议加回 `if: update-type != 'version-update:semver-major'` 只合并补丁/次版本。
+      - name: Enable auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
