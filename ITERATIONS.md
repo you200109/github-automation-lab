@@ -26,3 +26,10 @@
 - 验证主邮箱后，GitHub 解除 403 限制。
 - 仓库曾短暂设为私有以保护历史中的邮箱；随后按要求恢复公开，并重新启用 Pages（HTTP 200）。
 - 下一步：让 Dependabot 的 pip 更新 PR 走完「auto-merge 开启 → 必需检查通过 → 自动 squash」闭环。
+
+## v1.4 — 自动合并闭环跑通
+
+- 在 `pyproject.toml` 固定 dev 依赖后，Dependabot 自动创建 PR #9（pytest 8.0.0 → 9.0.3）。
+- `Dependabot auto-merge` 以 PR 作者判断触发成功，开启 auto-merge（enabledAt 21:33:27）。
+- 必需检查（lint + 3 个 Python 版本测试）通过后，PR #9 被自动 squash 合并。
+- 结论：非 workflow 文件的 Dependabot PR 已实现「建 PR → 开自动合并 → 检查通过 → 自动合并」闭环；workflow 文件升级 PR 仍交由人工合并。
