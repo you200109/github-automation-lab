@@ -8,9 +8,6 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
-  # Dependabot 的 actions 升级 PR 会改动 workflow 文件，
-  # 开启 auto-merge 时需要 workflows: write 才能通过 GitHub App 校验。
-  workflows: write
 
 jobs:
   auto-merge:
@@ -28,4 +25,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          # GITHUB_TOKEN 不能获得 workflows 权限；改动了 workflow 文件的 PR 跳过自动合并，
+          # 交给维护者人工合并（仍然受 ruleset 与 CI 约束）。
+          if gh pr view "$PR_URL" --json files --jq '.files[].path' | grep -q '^\.github/workflows/'; then
+            echo "PR touches workflow files; skipping auto-merge."
+            exit 0
+          fi
+          gh pr merge --auto --squash "$PR_URL"
