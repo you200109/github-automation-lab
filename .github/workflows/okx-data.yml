@@ -1,15 +1,88 @@
-name: OKX data probe
-
-on:
-  workflow_dispatch:
-
+name: OKX history download
+'on':
+  workflow_dispatch: null
 permissions:
   contents: read
-
 jobs:
-  probe:
+  download:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+        - bar: 15m
+          start: 1598918400000
+          end: 1614556800000
+          label: 2020-09_2021-03
+        - bar: 15m
+          start: 1614556800000
+          end: 1630454400000
+          label: 2021-03_2021-09
+        - bar: 15m
+          start: 1630454400000
+          end: 1646092800000
+          label: 2021-09_2022-03
+        - bar: 15m
+          start: 1646092800000
+          end: 1661990400000
+          label: 2022-03_2022-09
+        - bar: 15m
+          start: 1661990400000
+          end: 1677628800000
+          label: 2022-09_2023-03
+        - bar: 15m
+          start: 1677628800000
+          end: 1693526400000
+          label: 2023-03_2023-09
+        - bar: 15m
+          start: 1693526400000
+          end: 1709251200000
+          label: 2023-09_2024-03
+        - bar: 15m
+          start: 1709251200000
+          end: 1725148800000
+          label: 2024-03_2024-09
+        - bar: 15m
+          start: 1725148800000
+          end: 1740787200000
+          label: 2024-09_2025-03
+        - bar: 15m
+          start: 1740787200000
+          end: 1756684800000
+          label: 2025-03_2025-09
+        - bar: 15m
+          start: 1756684800000
+          end: 1772323200000
+          label: 2025-09_2026-03
+        - bar: 15m
+          start: 1772323200000
+          end: 1788220800000
+          label: 2026-03_2026-09
+        - bar: 15m
+          start: 1788220800000
+          end: 1797379200000
+          label: 2026-09_2026-12
+        - bar: 4h
+          start: 1598918400000
+          end: 1685577600000
+          label: 2020-09_2023-06
+        - bar: 4h
+          start: 1685577600000
+          end: 1797379200000
+          label: 2023-06_2026-12
     steps:
-      - uses: actions/checkout@v7
-      - name: Probe OKX public endpoints
-        run: python3 scripts/okx_probe.py
+    - uses: actions/checkout@v7
+    - name: Download OKX candles
+      env:
+        BAR: ${{ matrix.bar }}
+        START_MS: ${{ matrix.start }}
+        END_MS: ${{ matrix.end }}
+        LABEL: ${{ matrix.label }}
+      run: python3 scripts/fetch_okx.py
+    - name: Upload candles artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: okx-${{ matrix.bar }}-${{ matrix.label }}
+        path: data/*.csv
+        retention-days: 14
