@@ -8,3 +8,4 @@
 - 已启用：Discussions、自动合并、合并后删分支、Dependabot 告警与安全更新、Secret Scanning + Push Protection、不可变发布、CodeQL 默认设置、Ruleset（随后补充）。
 - Dependabot 已自动创建依赖升级 PR（`dependabot/fetch-metadata` v2 → v3）。
 - 待排查：Dependabot 自动合并工作流首次运行出现 `startup_failure`。
+
