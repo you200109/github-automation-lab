@@ -8,6 +8,9 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  # Dependabot 的 actions 升级 PR 会改动 workflow 文件，
+  # 开启 auto-merge 时需要 workflows: write 才能通过 GitHub App 校验。
+  workflows: write
 
 jobs:
   auto-merge:
