@@ -1,0 +1,51 @@
+name: Issue triage
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Classify issue and add labels
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const text = `${issue.title || ""}\n${issue.body || ""}`.toLowerCase();
+
+            const rules = [
+              { label: "bug", keywords: ["bug", "error", "crash", "报错", "错误", "异常", "失败"] },
+              { label: "enhancement", keywords: ["feature", "feat", "建议", "增强", "新功能", "改进"] },
+              { label: "security", keywords: ["security", "vulnerability", "secret", "漏洞", "安全"] },
+              { label: "question", keywords: ["how", "question", "怎么", "如何", "疑问"] },
+              { label: "documentation", keywords: ["doc", "docs", "readme", "文档"] },
+            ];
+
+            const matched = rules
+              .filter((rule) => rule.keywords.some((keyword) => text.includes(keyword)))
+              .map((rule) => rule.label);
+
+            const labels = matched.length > 0 ? matched.slice(0, 3) : ["triage"];
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels,
+            });
+
+            if (context.payload.action === "opened") {
+              const list = labels.map((label) => `\`${label}\``).join("、");
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `感谢提交！自动分诊已打上标签：${list}。\n\n请确认已附上复现步骤或期望行为；安全相关问题请改用私密漏洞报告。`,
+              });
+            }

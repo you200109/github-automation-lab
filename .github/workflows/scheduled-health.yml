@@ -1,0 +1,29 @@
+name: Weekly repository health report
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect repository health metrics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/health_report.py
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: weekly-health-report
+          path: reports/health.md
+          retention-days: 30
