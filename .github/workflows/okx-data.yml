@@ -1,0 +1,15 @@
+name: OKX data probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probe OKX public endpoints
+        run: python3 scripts/okx_probe.py
